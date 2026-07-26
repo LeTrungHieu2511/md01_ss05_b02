@@ -24,13 +24,19 @@ values	(101, 1, 2, 2200),
 
 --1		
 select 	p.product_name,
-		o.total_price as total_revenue
+		sum(o.total_price) as total_revenue
 from products as p 
 join orders as o
 on p.product_id=o.product_id
-where	o.total_price=(
-		select max(total_price)
-		from orders
+group by p.product_id,p.product_name
+having	sum(o.total_price) = (
+		select
+			max(total_revenue)
+		from (
+			select sum(total_price) as total_revenue
+			from orders
+			group by product_id
+		) as lon_nhat
 );
 --2
 select 	p.category,
@@ -40,4 +46,7 @@ from products as p
 join orders as o
 on p.product_id=o.product_id
 group by p.category;
+
+
+
 
